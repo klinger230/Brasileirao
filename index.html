@@ -630,6 +630,28 @@
     .lider-valor { font-family:var(--font-display); font-size:22px; font-weight:800; color:#fff; font-variant-numeric:tabular-nums; }
     .stats-aguardando { background:var(--surface-1); border:1px dashed var(--border-strong); border-radius:16px; padding:28px 20px; text-align:center; color:var(--text-secondary); font-size:16px; }
     .stats-resumo { margin-top:0; }
+
+    /* ===== Aba Ao vivo (só aparece em dia de jogo) ===== */
+    .pill.aovivo { display:inline-flex; align-items:center; gap:8px; color:#fecaca; border-color:rgba(239,68,68,.55); }
+    .pill.aovivo:hover { border-color:rgba(239,68,68,.85); }
+    .pill.aovivo.ativa { background:linear-gradient(90deg,#b91c1c,#dc2626); color:#fff; border-color:#f87171; box-shadow:0 6px 18px -6px rgba(239,68,68,.55); }
+    .ponto-vivo { width:9px; height:9px; border-radius:50%; background:#ef4444; flex-shrink:0; animation:pulsarVivo 1.2s ease-in-out infinite; }
+    .pill.aovivo.ativa .ponto-vivo { background:#fff; }
+    .pill.aovivo.congelada .ponto-vivo { background:#f59e0b; animation:none; }
+    @keyframes pulsarVivo { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.35; transform:scale(.72); } }
+    .aviso-fonte { display:flex; gap:10px; align-items:flex-start; background:rgba(245,158,11,.10); border:1px solid rgba(245,158,11,.45); color:#fde68a; border-radius:14px; padding:13px 16px; margin:6px 0 16px; font-size:14.5px; line-height:1.55; }
+    .aovivo-grade { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; align-items:start; }
+    .partida-viva { background:var(--surface-1); border:1px solid var(--border); border-radius:16px; overflow:hidden; box-shadow:0 12px 30px -14px rgba(0,0,0,.6); }
+    .partida-viva.rolando { border-color:rgba(239,68,68,.45); }
+    .partida-topo { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 13px; background:linear-gradient(90deg,#13251c 0%,#0f1c16 100%); border-bottom:1px solid var(--border); font-family:var(--font-display); font-weight:800; letter-spacing:.05em; text-transform:uppercase; font-size:15px; color:var(--text-secondary); }
+    .selo-vivo { display:inline-flex; align-items:center; gap:7px; color:#fca5a5; font-size:14px; white-space:nowrap; }
+    .selo-fim { color:var(--text-muted); font-size:14px; white-space:nowrap; }
+    .selo-pre { color:var(--gold-bright); font-size:14px; white-space:nowrap; }
+    .partida-viva .jogo { font-size:13px; padding:10px 8px; }
+    .partida-viva .placar { font-size:19px; padding:4px 10px; }
+    .aovivo-nota { color:var(--text-muted); font-size:13px; margin:12px 2px 0; line-height:1.6; }
+    .aovivo-vazio { background:var(--surface-1); border:1px dashed var(--border-strong); border-radius:16px; padding:26px 20px; text-align:center; color:var(--text-secondary); font-size:15.5px; }
+    @media (max-width:640px) { .aovivo-grade { grid-template-columns:1fr; } }
     .oculto { display:none !important; }
     @media (max-width: 640px) {
       .pill { font-size:15px; padding:6px 13px; }
@@ -693,6 +715,7 @@
     </select>
     <span class="separador" aria-hidden="true"></span>
     <button class="pill stats" id="btn-stats">📊 Estatísticas</button>
+    <button class="pill aovivo oculto" id="btn-aovivo" aria-label="Ver jogos ao vivo"><span class="ponto-vivo" aria-hidden="true"></span>Ao vivo</button>
   </nav>
 
   <main>
@@ -715,11 +738,27 @@
       <div id="stats-conteudo"></div>
       <div class="legenda"><span>Líderes no formato do painel do Google · histórico conferido em CBF, ogol/zerozero e RSSSF</span></div>
     </section>
+
+    <section id="visao-aovivo" class="oculto">
+      <h2 id="titulo-aovivo">Ao vivo</h2>
+      <div class="aviso-fonte oculto" id="aviso-fonte" role="status"></div>
+      <div class="aovivo-grade" id="partidas-aovivo"></div>
+      <p class="aovivo-nota" id="nota-aovivo"></p>
+      <h2>Classificação parcial</h2>
+      <div class="wrap">
+        <table>
+          <thead id="cabecalho-aovivo"></thead>
+          <tbody id="classificacao-aovivo"></tbody>
+        </table>
+      </div>
+      <div class="legenda" id="legenda-aovivo"></div>
+    </section>
   </main>
 
   <footer>
     <span id="rodape-fonte">Fonte dos confrontos de 2027: tabela básica da CBF (19/12/2026). Datas previstas, sujeitas a confirmação de dia e horário.</span><br>
     Histórico 2003–2026 (era dos pontos corridos) conferido em CBF, ogol/zerozero e RSSSF.<br>
+    Em dia de jogo da Série A 2027, a aba <b>Ao vivo</b> aparece sozinha com os placares parciais (fonte: ESPN) e some quando o último jogo encerra.<br>
     <a href="https://klingersa.com.br">Confira outros projetos</a>
   </footer>
 
@@ -800,7 +839,7 @@
       return `<span class="iniciais" title="${nome}" style="width:${tam + 6}px;height:${tam + 6}px;font-size:${Math.round(tam * 0.52)}px">${iniciais(nome)}</span>`;
     }
 
-    function calcular2027() {
+    function calcular2027(parciais) {
       const t = {};
       TIMES.forEach(n => t[n] = { nome: n, p: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, ca: (CARTOES[n] || {}).amarelos || 0, cv: (CARTOES[n] || {}).vermelhos || 0 });
       RODADAS.forEach(r => r.jogos.forEach(g => {
@@ -813,6 +852,18 @@
         else if (g.placarMandante < g.placarVisitante) { v.v++; v.p += 3; m.d++; }
         else { m.e++; v.e++; m.p++; v.p++; }
       }));
+      (parciais || []).forEach(g => {
+        const fix = RODADAS[g.rodada - 1] && RODADAS[g.rodada - 1].jogos.find(x => x.mandante === g.mandante && x.visitante === g.visitante);
+        if (fix && fix.placarMandante !== null) return; // já encerrado e incorporado: não conta duas vezes
+        const m = t[g.mandante], v = t[g.visitante];
+        if (!m || !v) return;
+        m.j++; v.j++;
+        m.gp += g.gm; m.gc += g.gv;
+        v.gp += g.gv; v.gc += g.gm;
+        if (g.gm > g.gv) { m.v++; m.p += 3; v.d++; }
+        else if (g.gm < g.gv) { v.v++; v.p += 3; m.d++; }
+        else { m.e++; v.e++; m.p++; v.p++; }
+      });
       return Object.values(t).sort((a, b) =>
         b.p - a.p || b.v - a.v || (b.gp - b.gc) - (a.gp - a.gc) || b.gp - a.gp || a.cv - b.cv || a.ca - b.ca || a.nome.localeCompare(b.nome, "pt-BR")
       );
@@ -956,36 +1007,313 @@
         </div>`;
     }
 
-    let anoAtual = "2027", vendoStats = false;
+    let anoAtual = "2027", vendoStats = false, vendoAoVivo = false;
     function aplicar() {
       document.getElementById("seletor-ano").value = anoAtual;
-      document.getElementById("btn-stats").classList.toggle("ativa", vendoStats);
-      document.getElementById("visao-temporada").classList.toggle("oculto", vendoStats);
-      document.getElementById("visao-estatisticas").classList.toggle("oculto", !vendoStats);
-      document.getElementById("ano-titulo").textContent = anoAtual;
-      document.getElementById("subtitulo").textContent = vendoStats
-        ? `Estatísticas da temporada ${anoAtual} — Série A`
-        : anoAtual === "2027"
-          ? "Tabela de classificação e as 38 rodadas — Série A"
-          : `Arquivo histórico: classificação final e os ${HISTORICO[anoAtual].rodadas.reduce((s, r) => s + r.length, 0)} jogos de ${anoAtual} — Série A`;
-      document.title = vendoStats ? `Brasileirão ${anoAtual} — Estatísticas`
+      document.getElementById("btn-stats").classList.toggle("ativa", vendoStats && !vendoAoVivo);
+      document.getElementById("btn-aovivo").classList.toggle("ativa", vendoAoVivo);
+      document.getElementById("visao-temporada").classList.toggle("oculto", vendoStats || vendoAoVivo);
+      document.getElementById("visao-estatisticas").classList.toggle("oculto", !vendoStats || vendoAoVivo);
+      document.getElementById("visao-aovivo").classList.toggle("oculto", !vendoAoVivo);
+      document.getElementById("ano-titulo").textContent = vendoAoVivo ? "2027" : anoAtual;
+      document.getElementById("subtitulo").textContent = vendoAoVivo
+        ? "Ao vivo — placares parciais da Série A 2027"
+        : vendoStats
+          ? `Estatísticas da temporada ${anoAtual} — Série A`
+          : anoAtual === "2027"
+            ? "Tabela de classificação e as 38 rodadas — Série A"
+            : `Arquivo histórico: classificação final e os ${HISTORICO[anoAtual].rodadas.reduce((s, r) => s + r.length, 0)} jogos de ${anoAtual} — Série A`;
+      document.title = vendoAoVivo ? "Brasileirão 2027 — Ao vivo"
+        : vendoStats ? `Brasileirão ${anoAtual} — Estatísticas`
         : `Brasileirão ${anoAtual} — Tabela e Rodadas`;
-      if (vendoStats) montarEstatisticas(anoAtual);
+      if (vendoAoVivo) renderAoVivo();
+      else if (vendoStats) montarEstatisticas(anoAtual);
       else (anoAtual === "2027" ? mostrar2027() : mostrarHistorico(anoAtual));
-      const hash = vendoStats ? "#estatisticas-" + anoAtual : "#" + anoAtual;
+      const hash = vendoAoVivo ? "#aovivo" : vendoStats ? "#estatisticas-" + anoAtual : "#" + anoAtual;
       if (location.hash !== hash) history.replaceState(null, "", hash);
     }
     document.getElementById("seletor-ano").addEventListener("change", e => {
-      anoAtual = e.target.value; vendoStats = false; aplicar(); window.scrollTo({ top: 0, behavior: "smooth" });
+      anoAtual = e.target.value; vendoStats = false; vendoAoVivo = false; aplicar(); window.scrollTo({ top: 0, behavior: "smooth" });
     });
-    document.getElementById("btn-stats").addEventListener("click", () => { vendoStats = !vendoStats; aplicar(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    document.getElementById("btn-stats").addEventListener("click", () => {
+      if (vendoAoVivo) { vendoAoVivo = false; vendoStats = true; }
+      else vendoStats = !vendoStats;
+      aplicar(); window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.getElementById("btn-aovivo").addEventListener("click", () => {
+      anoAtual = "2027"; vendoStats = false; vendoAoVivo = true; aplicar(); window.scrollTo({ top: 0, behavior: "smooth" });
+    });
 
     const inicial = location.hash.replace("#", "");
     const mStats = inicial.match(/^estatisticas-(20[0-2][0-9])$/);
-    if (mStats) { anoAtual = mStats[1]; vendoStats = true; }
+    if (inicial === "aovivo") { anoAtual = "2027"; vendoAoVivo = true; }
+    else if (mStats) { anoAtual = mStats[1]; vendoStats = true; }
     else if (inicial === "estatisticas") vendoStats = true;
     else if (/^20[0-2][0-9]$/.test(inicial) && +inicial >= 2003 && +inicial <= 2027) anoAtual = inicial;
+
+    /* ======================================================================
+       ABA AO VIVO — placares da ESPN (scoreboard público, sem chave).
+       A aba só aparece com jogo em andamento confirmado pela fonte e some
+       quando o último jogo encerra, voltando à aba normal já com os
+       resultados incorporados. Falha da fonte congela o último placar
+       conhecido com aviso — número inventado, nunca.
+       ====================================================================== */
+    const AO_VIVO = {
+      url: "https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1/scoreboard",
+      chaveCache: "brasileirao-aovivo-2027-v1",
+      intervaloVivoMs: 60000,        // jogo rolando ou janela plausível de jogo
+      intervaloForaMs: 30 * 60 * 1000 // fora da janela: consulta espaçada e respeitosa
+    };
+
+    const normalizarNome = n => (n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+    const MAPA_ESPN = {};
+    TIMES.forEach(n => MAPA_ESPN[normalizarNome(n)] = n);
+    Object.assign(MAPA_ESPN, {
+      "athletico paranaense": "Athletico-PR", "atletico paranaense": "Athletico-PR", "athletico pr": "Athletico-PR",
+      "atletico mineiro": "Atlético-MG", "atletico mg": "Atlético-MG",
+      "ec bahia": "Bahia", "esporte clube bahia": "Bahia",
+      "sc corinthians": "Corinthians", "corinthians paulista": "Corinthians",
+      "coritiba fbc": "Coritiba", "cruzeiro ec": "Cruzeiro",
+      "cr flamengo": "Flamengo", "fluminense fc": "Fluminense",
+      "fortaleza ec": "Fortaleza", "gremio fbpa": "Grêmio",
+      "ec juventude": "Juventude", "mirassol fc": "Mirassol",
+      "gremio novorizontino": "Novorizontino", "ge novorizontino": "Novorizontino",
+      "se palmeiras": "Palmeiras",
+      "bragantino": "Red Bull Bragantino", "rb bragantino": "Red Bull Bragantino",
+      "santos fc": "Santos", "sao paulo fc": "São Paulo", "spfc": "São Paulo",
+      "vasco": "Vasco da Gama", "cr vasco da gama": "Vasco da Gama",
+      "vila nova fc": "Vila Nova", "vila nova go": "Vila Nova", "vila nova goias": "Vila Nova",
+      "ec vitoria": "Vitória", "vitoria ba": "Vitória"
+    });
+    function nomeSiteESPN(candidatos) {
+      for (const c of candidatos) {
+        const n = normalizarNome(c);
+        if (MAPA_ESPN[n]) return MAPA_ESPN[n];
+        const semSigla = n.replace(/\b(fc|ec|sc|se|cr|ge|fbpa|fbc)\b/g, " ").replace(/\s+/g, " ").trim();
+        if (MAPA_ESPN[semSigla]) return MAPA_ESPN[semSigla];
+      }
+      return null;
+    }
+
+    const FIXTURE_2027 = {};
+    RODADAS.forEach(r => r.jogos.forEach(g => FIXTURE_2027[g.mandante + "|" + g.visitante] = { rodada: r.rodada, jogo: g }));
+
+    // Datas previstas das rodadas (tabela básica CBF) p/ saber a janela plausível de jogo
+    const DATAS_JOGOS_2027 = (() => {
+      const datas = new Set();
+      RODADAS.forEach(r => {
+        const explicitas = [...r.datas.matchAll(/(\d{2})\/(\d{2})/g)];
+        explicitas.forEach(m => datas.add(`2027-${m[2]}-${m[1]}`));
+        const soltos = r.datas.replace(/\d{2}\/\d{2}/g, " ").match(/\d{2}/g) || [];
+        if (explicitas.length) {
+          const mes = explicitas[explicitas.length - 1][2];
+          soltos.forEach(d => datas.add(`2027-${mes}-${d}`));
+        }
+      });
+      return datas;
+    })();
+
+    function partesSP(data) {
+      const p = {};
+      new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" })
+        .formatToParts(data).forEach(x => p[x.type] = x.value);
+      p.hour = String(+p.hour % 24).padStart(2, "0");
+      return p;
+    }
+    function janelaPlausivel(agora) {
+      const p = partesSP(agora || new Date());
+      if (p.year !== "2027" || +p.hour < 10) return false;
+      const base = Date.UTC(+p.year, +p.month - 1, +p.day);
+      return [-1, 0, 1].some(d => DATAS_JOGOS_2027.has(new Date(base + d * 86400000).toISOString().slice(0, 10)));
+    }
+    const escaparHTML = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    let jogosESPN = [];            // eventos casados da última consulta boa (ou cache recente)
+    let resultados2027 = {};       // encerrados conhecidos: "Mandante|Visitante" -> placar final
+    let aoVivoAtivo = false;       // aba visível (jogo em andamento confirmado)
+    let fonteFalhou = false;
+    let ultimaAtualizacao = null;  // última consulta boa
+    let ultimaTentativa = 0;
+    let buscandoAoVivo = false;
+    let timerAoVivo = null;
+
+    function incorporarResultados() {
+      let mudou = false;
+      Object.values(resultados2027).forEach(r => {
+        const f = FIXTURE_2027[r.mandante + "|" + r.visitante];
+        if (f && (f.jogo.placarMandante !== r.gm || f.jogo.placarVisitante !== r.gv)) {
+          f.jogo.placarMandante = r.gm; f.jogo.placarVisitante = r.gv; mudou = true;
+        }
+      });
+      return mudou;
+    }
+    function salvarCacheAoVivo() {
+      try {
+        localStorage.setItem(AO_VIVO.chaveCache, JSON.stringify({
+          salvoEm: Date.now(), jogos: jogosESPN, resultados: Object.values(resultados2027)
+        }));
+      } catch (e) { /* sem localStorage, o site segue normal */ }
+    }
+    function restaurarCacheAoVivo() {
+      try {
+        const bruto = localStorage.getItem(AO_VIVO.chaveCache);
+        if (!bruto) return;
+        const cache = JSON.parse(bruto);
+        (cache.resultados || []).forEach(r => {
+          if (FIXTURE_2027[r.mandante + "|" + r.visitante]) resultados2027[r.mandante + "|" + r.visitante] = r;
+        });
+        const idadeMs = Date.now() - (cache.salvoEm || 0);
+        // Encerrado vale sempre; ao vivo/próximo só se o cache for recente (< 5h),
+        // para um placar velho não ressuscitar a aba dias depois.
+        jogosESPN = (cache.jogos || []).filter(j =>
+          FIXTURE_2027[j.mandante + "|" + j.visitante] && (j.estado === "post" || idadeMs < 5 * 3600000));
+        if (jogosESPN.length && idadeMs < 5 * 3600000) ultimaAtualizacao = new Date(cache.salvoEm);
+      } catch (e) { /* cache ilegível: ignora e busca da fonte */ }
+    }
+
+    async function buscarPlacarESPN() {
+      const r = await fetch(AO_VIVO.url, { headers: { "Accept": "application/json" }, cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      const jogos = [];
+      (j.events || []).forEach(ev => {
+        const inicio = ev.date ? new Date(ev.date) : null;
+        if (!inicio || isNaN(inicio) || partesSP(inicio).year !== "2027") return; // só Série A 2027
+        const comp = (ev.competitions || [])[0] || {}, cs = comp.competitors || [];
+        const casa = cs.find(c => c.homeAway === "home") || cs[0] || {};
+        const fora = cs.find(c => c.homeAway === "away") || cs[1] || {};
+        const nomes = c => [c.team && c.team.displayName, c.team && c.team.shortDisplayName, c.team && c.team.name];
+        const mandante = nomeSiteESPN(nomes(casa)), visitante = nomeSiteESPN(nomes(fora));
+        if (!mandante || !visitante) return;
+        const fix = FIXTURE_2027[mandante + "|" + visitante];
+        if (!fix) return; // confronto que não é da tabela 2027: ignora, não inventa
+        const tipo = (ev.status && ev.status.type) || {};
+        let estado = tipo.state || "pre";
+        if (tipo.completed) estado = "post";
+        if (!["pre", "in", "post"].includes(estado)) return;
+        let gm = null, gv = null;
+        if (estado !== "pre") {
+          if (casa.score == null || casa.score === "" || fora.score == null || fora.score === "") return;
+          gm = Number(casa.score); gv = Number(fora.score);
+          if (!Number.isFinite(gm) || !Number.isFinite(gv) || gm < 0 || gv < 0) return;
+        }
+        const relogio = (ev.status && ev.status.displayClock) || "";
+        const detalhe = tipo.shortDetail === "HT" ? "Intervalo" : (relogio && relogio !== "0'" ? relogio : (tipo.shortDetail || ""));
+        const pIni = partesSP(inicio);
+        jogos.push({ mandante, visitante, gm, gv, estado, detalhe, rodada: fix.rodada,
+          inicio: inicio.toISOString(), horario: pIni.hour + ":" + pIni.minute });
+      });
+      return jogos;
+    }
+
+    function renderAoVivo() {
+      const aviso = document.getElementById("aviso-fonte");
+      if (fonteFalhou) {
+        aviso.classList.remove("oculto");
+        aviso.innerHTML = "⚠️ <span>A fonte de placares (ESPN) falhou agora — mostrando o <b>último placar conhecido</b>, sem inventar número." +
+          (ultimaAtualizacao ? " Última atualização boa às " + (() => { const p = partesSP(ultimaAtualizacao); return p.hour + ":" + p.minute + ":" + p.second; })() + "." : "") +
+          " Tentando de novo em 1 minuto.</span>";
+      } else aviso.classList.add("oculto");
+
+      const ordem = { in: 0, pre: 1, post: 2 };
+      const lista = [...jogosESPN].sort((a, b) => ordem[a.estado] - ordem[b.estado] || a.inicio.localeCompare(b.inicio));
+      document.getElementById("partidas-aovivo").innerHTML = lista.length ? lista.map(j => {
+        const selo = j.estado === "in"
+          ? `<span class="selo-vivo"><span class="ponto-vivo" aria-hidden="true"></span>AO VIVO ${escaparHTML(j.detalhe)}</span>`
+          : j.estado === "post" ? `<span class="selo-fim">Encerrado</span>`
+          : `<span class="selo-pre">Hoje às ${escaparHTML(j.horario)}</span>`;
+        const placar = j.estado === "pre" ? "– x –" : j.gm + " x " + j.gv;
+        return `<article class="partida-viva${j.estado === "in" ? " rolando" : ""}">
+          <div class="partida-topo"><span>Rodada ${j.rodada}</span>${selo}</div>
+          <div class="jogos-lista">${linhaJogo(j.mandante, j.visitante, placar)}</div></article>`;
+      }).join("") : `<div class="aovivo-vazio">⏳ Aguardando a confirmação da fonte de placares…</div>`;
+
+      const parciais = jogosESPN.filter(j => j.estado === "in");
+      document.getElementById("cabecalho-aovivo").innerHTML = cabecalho(true);
+      document.getElementById("classificacao-aovivo").innerHTML = calcular2027(parciais).map((t, i) =>
+        linhaTabela(i + 1, t.nome, t.p, t.j, t.v, t.e, t.d, t.gp, t.gc, t.gp - t.gc, {
+          classe: zona(i),
+          celulas: `<td class="col-ca">${t.ca}</td><td class="col-cv">${t.cv}</td>`
+        })).join("");
+      document.getElementById("legenda-aovivo").innerHTML = legendaHTML(true) +
+        `<span>Classificação parcial: jogo ao vivo contado como se acabasse agora</span>`;
+      document.getElementById("nota-aovivo").textContent = ultimaAtualizacao
+        ? "Placares da ESPN, atualizados às " + (() => { const p = partesSP(ultimaAtualizacao); return p.hour + ":" + p.minute + ":" + p.second; })() +
+          " (horário de Brasília). A aba some sozinha quando o último jogo encerra, já com os resultados na tabela."
+        : "Placares da ESPN. A aba some sozinha quando o último jogo encerra, já com os resultados na tabela.";
+    }
+
+    function atualizarPillAoVivo() {
+      const pill = document.getElementById("btn-aovivo");
+      pill.classList.toggle("oculto", !aoVivoAtivo);
+      pill.classList.toggle("congelada", aoVivoAtivo && fonteFalhou);
+      pill.title = fonteFalhou ? "Fonte falhou — placar congelado no último conhecido" : "Jogos ao vivo agora";
+    }
+    function ativarAoVivo() {
+      const transicao = !aoVivoAtivo;
+      aoVivoAtivo = true;
+      atualizarPillAoVivo();
+      // Abre sozinha só se a pessoa já está na temporada 2027 normal;
+      // quem está no histórico/estatísticas não é arrancado de lá.
+      if (transicao && anoAtual === "2027" && !vendoStats && !vendoAoVivo) {
+        vendoAoVivo = true; aplicar();
+      } else if (vendoAoVivo) renderAoVivo();
+    }
+    function desativarAoVivo() {
+      aoVivoAtivo = false;
+      atualizarPillAoVivo();
+      if (vendoAoVivo) { // apito final: volta à aba normal já atualizada
+        vendoAoVivo = false; anoAtual = "2027"; vendoStats = false; aplicar();
+      } else if (anoAtual === "2027" && !vendoStats) mostrar2027();
+    }
+    function agendarAoVivo() {
+      clearTimeout(timerAoVivo);
+      if (document.hidden) { timerAoVivo = setTimeout(agendarAoVivo, 60000); return; } // aba escondida não consulta
+      const ms = (aoVivoAtivo || janelaPlausivel()) ? AO_VIVO.intervaloVivoMs : AO_VIVO.intervaloForaMs;
+      timerAoVivo = setTimeout(cicloAoVivo, ms);
+    }
+    async function cicloAoVivo() {
+      if (buscandoAoVivo) return;
+      if (document.hidden) { agendarAoVivo(); return; }
+      buscandoAoVivo = true;
+      ultimaTentativa = Date.now();
+      try {
+        const jogos = await buscarPlacarESPN();
+        jogosESPN = jogos;
+        fonteFalhou = false;
+        ultimaAtualizacao = new Date();
+        jogos.filter(j => j.estado === "post").forEach(j =>
+          resultados2027[j.mandante + "|" + j.visitante] = { mandante: j.mandante, visitante: j.visitante, gm: j.gm, gv: j.gv, rodada: j.rodada, estado: "post" });
+        incorporarResultados();
+        salvarCacheAoVivo();
+        if (jogos.some(j => j.estado === "in")) ativarAoVivo();
+        else if (aoVivoAtivo || vendoAoVivo) desativarAoVivo();
+        else { atualizarPillAoVivo(); if (anoAtual === "2027" && !vendoStats) mostrar2027(); }
+      } catch (e) {
+        fonteFalhou = true;
+        if (jogosESPN.some(j => j.estado === "in")) ativarAoVivo(); // congela no último conhecido
+        else if (vendoAoVivo && !aoVivoAtivo) desativarAoVivo();    // caiu antes de qualquer jogo: aba não aparece
+        else { atualizarPillAoVivo(); if (vendoAoVivo) renderAoVivo(); }
+      } finally {
+        buscandoAoVivo = false;
+        agendarAoVivo();
+      }
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) return;
+      if (aoVivoAtivo || janelaPlausivel() || !ultimaTentativa || Date.now() - ultimaTentativa >= AO_VIVO.intervaloForaMs) cicloAoVivo();
+      else agendarAoVivo();
+    });
+    function iniciarAoVivo() {
+      restaurarCacheAoVivo();
+      if (incorporarResultados() && anoAtual === "2027" && !vendoStats && !vendoAoVivo) mostrar2027();
+      atualizarPillAoVivo();
+      cicloAoVivo();
+    }
+
     aplicar();
+    iniciarAoVivo();
   </script>
 </body>
 </html>
