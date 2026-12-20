@@ -1,4 +1,10 @@
+<p align="center">
+  <a href="https://klinger230.github.io/Brasileirao/"><img src="banner.webp" alt="Brasileirão 2027 — Tabela e Rodadas" width="100%"></a>
+</p>
+
 # 🏆 Brasileirão 2027 — Tabela e Rodadas
+
+**👉 [Acessar o site da tabela](https://klinger230.github.io/Brasileirao/)**
 
 Tabela de classificação e as 38 rodadas do Campeonato Brasileiro Série A 2027, atualizadas rodada a rodada.
 
