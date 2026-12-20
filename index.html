@@ -321,13 +321,20 @@
 
     .cartao-icone {
       display: inline-block;
-      width: 9px;
-      height: 13px;
+      width: 10px;
+      height: 14px;
       border-radius: 2px;
       flex-shrink: 0;
+      vertical-align: middle;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.45);
     }
-    .cartao-icone.amarelo { background: var(--gold-bright); }
-    .cartao-icone.vermelho { background: var(--z4); }
+    .cartao-icone.amarelo { background: linear-gradient(160deg, #fde047 0%, var(--gold-bright) 55%, #eab308 100%); }
+    .cartao-icone.vermelho { background: linear-gradient(160deg, #f87171 0%, var(--z4) 55%, #dc2626 100%); }
+    thead th .cartao-icone {
+      width: 13px;
+      height: 18px;
+      border-radius: 3px;
+    }
 
 
     .escudo-wrap {
@@ -586,8 +593,8 @@
             <th>GP</th>
             <th>GC</th>
             <th>SG</th>
-            <th class="col-ca" title="Cartões amarelos">CA</th>
-            <th class="col-cv" title="Cartões vermelhos">CV</th>
+            <th class="col-ca" title="Cartões amarelos" aria-label="Cartões amarelos"><span class="cartao-icone amarelo" aria-hidden="true"></span></th>
+            <th class="col-cv" title="Cartões vermelhos" aria-label="Cartões vermelhos"><span class="cartao-icone vermelho" aria-hidden="true"></span></th>
           </tr>
         </thead>
         <tbody id="classificacao"></tbody>
@@ -599,8 +606,8 @@
       <span><span class="dot" style="background:var(--pre)"></span>Pré-Libertadores</span>
       <span><span class="dot" style="background:var(--sula)"></span>Sul-Americana</span>
       <span><span class="dot" style="background:var(--z4)"></span>Rebaixamento (Z4)</span>
-      <span><span class="cartao-icone amarelo"></span>CA = cartões amarelos</span>
-      <span><span class="cartao-icone vermelho"></span>CV = cartões vermelhos</span>
+      <span><span class="cartao-icone amarelo" aria-hidden="true"></span>amarelos</span>
+      <span><span class="cartao-icone vermelho" aria-hidden="true"></span>vermelhos</span>
     </div>
 
     <h2>Rodadas</h2>
