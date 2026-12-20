@@ -332,6 +332,13 @@
       height: 18px;
       border-radius: 3px;
     }
+    .asterisco-cartoes {
+      margin-left: 2px;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      vertical-align: super;
+    }
 
 
     .escudo-wrap {
@@ -880,8 +887,8 @@
 
     const cabecalho = comCartoes => `<tr>
       <th>#</th><th class="time">Time</th><th class="col-p">P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th><th>SG</th>
-      ${comCartoes ? `<th class="col-ca" title="Cartões amarelos" aria-label="Cartões amarelos"><span class="cartao-icone amarelo" aria-hidden="true"></span></th>
-      <th class="col-cv" title="Cartões vermelhos" aria-label="Cartões vermelhos"><span class="cartao-icone vermelho" aria-hidden="true"></span></th>` : ""}
+      ${comCartoes ? `<th class="col-ca" title="Cartões amarelos* — atualizados manualmente após os jogos" aria-label="Cartões amarelos, atualizados manualmente após os jogos"><span class="cartao-icone amarelo" aria-hidden="true"></span><span class="asterisco-cartoes" aria-hidden="true">*</span></th>
+      <th class="col-cv" title="Cartões vermelhos* — atualizados manualmente após os jogos" aria-label="Cartões vermelhos, atualizados manualmente após os jogos"><span class="cartao-icone vermelho" aria-hidden="true"></span><span class="asterisco-cartoes" aria-hidden="true">*</span></th>` : ""}
     </tr>`;
 
     const legendaHTML = comCartoes => `
@@ -890,7 +897,8 @@
       <span><span class="dot" style="background:var(--sula)"></span>Sul-Americana</span>
       <span><span class="dot" style="background:var(--z4)"></span>Rebaixamento (Z4)</span>
       ${comCartoes ? `<span><span class="cartao-icone amarelo" aria-hidden="true"></span>amarelos</span>
-      <span><span class="cartao-icone vermelho" aria-hidden="true"></span>vermelhos</span>` : ""}`;
+      <span><span class="cartao-icone vermelho" aria-hidden="true"></span>vermelhos</span>
+      <span>* Cartões amarelos e vermelhos são atualizados manualmente após os jogos.</span>` : ""}`;
 
     function linhaTabela(pos, nome, p, j, v, e, d, gp, gc, sg, extras) {
       const sgCls = sg > 0 ? "sg-pos" : sg < 0 ? "sg-neg" : "";
